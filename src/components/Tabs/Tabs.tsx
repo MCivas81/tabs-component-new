@@ -36,7 +36,9 @@ const Tabs: TabsComponent = ({
   variant = 'underline',
   ...rest
 }) => {
-  const [activeValue, setActiveValue] = useState(defaultValue)
+  const [activeValue, setActiveValue] = useState<string | undefined>(
+    defaultValue
+  )
   const [focusedIndex, setFocusedIndex] = useState(0)
   const tabRefs = useRef<HTMLButtonElement[]>([])
 
@@ -45,14 +47,16 @@ const Tabs: TabsComponent = ({
     if (!tabs.length) return
 
     const defaultTab = tabs.find(tab => tab.dataset.value === defaultValue)
+    const firstEnabled = tabs.find(tab => !tab.disabled)
 
-    if (!defaultTab || defaultTab.disabled) {
-      const firstEnabled = tabs.find(tab => !tab.disabled)
-      if (firstEnabled) {
+    if (firstEnabled) {
+      if (!defaultTab || defaultTab.disabled) {
         setActiveValue(firstEnabled.dataset.value!)
+      } else {
+        setActiveValue(defaultTab.dataset.value!)
       }
     } else {
-      setActiveValue(defaultTab.dataset.value!)
+      setActiveValue(undefined)
     }
   }, [])
 
